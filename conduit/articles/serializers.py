@@ -3,6 +3,8 @@
 from marshmallow import Schema, fields, pre_load, post_dump
 
 from conduit.profile.serializers import ProfileSchema
+import logging
+logger = logging.getLogger(__name__)
 
 
 class TagSchema(Schema):
@@ -24,11 +26,14 @@ class ArticleSchema(Schema):
 
     @pre_load
     def make_article(self, data, **kwargs):
+        logger.info("CUSTOM-AUDIT[070ab3]: ENTERING: make_article() method", extra={"event.action": "make_article"})
         return data['article']
 
     @post_dump
     def dump_article(self, data, **kwargs):
+        logger.debug(">>> Entering dump_article(data=%s)", data, extra={"event.action": "dump_article"})
         data['author'] = data['author']['profile']
+        logger.debug("<<< Exiting dump_article(data=%s)", data, extra={"event.action": "dump_article"})
         return {'article': data}
 
     class Meta:
@@ -63,7 +68,9 @@ class CommentSchema(Schema):
 
     @post_dump
     def dump_comment(self, data, **kwargs):
+        logger.debug(">>> Entering dump_comment(data=%s)", data, extra={"event.action": "dump_comment"})
         data['author'] = data['author']['profile']
+        logger.debug("<<< Exiting dump_comment(data=%s)", data, extra={"event.action": "dump_comment"})
         return {'comment': data}
 
     class Meta:

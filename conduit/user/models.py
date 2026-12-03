@@ -4,6 +4,8 @@ import datetime as dt
 
 from conduit.database import Column, Model, SurrogatePK, db
 from conduit.extensions import bcrypt
+import logging
+logger = logging.getLogger(__name__)
 
 
 class User(SurrogatePK, Model):
@@ -25,13 +27,19 @@ class User(SurrogatePK, Model):
             self.set_password(password)
         else:
             self.password = None
+            logger.debug("__init__(self=%s,username=%s,email=<redacted>,password=<redacted>): self.password → <redacted>", self, username, extra={"event.action": "__init__", "user.name": str(username)})
 
     def set_password(self, password):
         """Set password."""
+        logger.debug(">>> Entering set_password(password=<redacted>)", extra={"event.action": "set_password"})
         self.password = bcrypt.generate_password_hash(password)
+        logger.debug("<<< Exiting set_password(password=<redacted>)", extra={"event.action": "set_password"})
+        logger.warning("set_password(password=<redacted>): self.password → <redacted>", extra={"event.action": "set_password"})
 
     def check_password(self, value):
         """Check password."""
+        logger.debug(">>> Entering check_password(value=<redacted>)", extra={"event.action": "check_password"})
+        logger.debug("<<< Exiting check_password(value=<redacted>)", extra={"event.action": "check_password"})
         return bcrypt.check_password_hash(self.password, value)
 
     def __repr__(self):
