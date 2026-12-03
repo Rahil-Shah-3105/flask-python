@@ -1,4 +1,6 @@
 from flask import jsonify
+import logging
+logger = logging.getLogger(__name__)
 
 
 def template(data, code=500):
@@ -18,12 +20,17 @@ class InvalidUsage(Exception):
     def __init__(self, message, status_code=None, payload=None):
         Exception.__init__(self)
         self.message = message
+        logger.debug("__init__(self=%s,message=%s,status_code=%s,payload=%s): self.message → %s", self, message, status_code, payload, self.message, extra={"event.action": "__init__", "logrite.message": message, "logrite.status_code": status_code})
         if status_code is not None:
             self.status_code = status_code
+            logger.debug("__init__(self=%s,message=%s,status_code=%s,payload=%s): self.status_code → %s", self, message, status_code, payload, self.status_code, extra={"event.action": "__init__", "logrite.message": message, "logrite.status_code": status_code})
         self.payload = payload
+        logger.debug("__init__(self=%s,message=%s,status_code=%s,payload=%s): self.payload → %s", self, message, status_code, payload, self.payload, extra={"event.action": "__init__", "logrite.message": message, "logrite.status_code": status_code})
 
     def to_json(self):
+        logger.debug(">>> Entering to_json()", extra={"event.action": "to_json"})
         rv = self.message
+        logger.debug("<<< Exiting to_json()", extra={"event.action": "to_json"})
         return jsonify(rv)
 
     @classmethod
